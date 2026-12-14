@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>symbio.nix · Consultoria de Gestão, Dados e Tecnologia Aplicada</title>
+<meta name="description" content="Consultoria de gestão, leitura de padrões operacionais e tecnologia sob medida para empresas que já vendem todo dia e querem clareza de margem, demanda e recorrência.">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<meta property="og:title" content="symbio.nix · Consultoria de Gestão, Dados e Tecnologia">
+<meta property="og:description" content="Consultoria de gestão, leitura de padrões operacionais e tecnologia sob medida para empresas que já vendem todo dia.">
+<meta property="og:image" content="https://vitordoliveira.github.io/symbionix-site/logo.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#07080A; --bg2:#0C0E12; --surface:#11141A; --surface2:#161A22;
+    --ink:#F3F4F2; --muted:#8E96A4; --dim:#596170;
+    --line:rgba(255,255,255,0.09); --line-strong:rgba(255,255,255,0.18);
+    --accent:#E8EAE6; --signal:#4ADE80;
+    --ease:cubic-bezier(0.16, 1, 0.3, 1);
+    --f-head:'Space Grotesk',-apple-system,BlinkMacSystemFont,sans-serif;
+    --f-body:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --f-mono:'JetBrains Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;background:var(--bg);color:var(--ink);max-width:100%;overflow-x:hidden}
+  body{font-family:var(--f-body);background:var(--bg);color:var(--ink);line-height:1.58;-webkit-font-smoothing:antialiased;max-width:100%;overflow-x:hidden}
+
+  /* Scroll progress hairline */
+  #progress{position:fixed;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,rgba(255,255,255,.35),#fff);z-index:100;transition:width .08s linear}
+
+  /* Subtle grain overlay */
+  .grain{position:fixed;inset:0;pointer-events:none;z-index:90;opacity:.035;background-image:radial-gradient(rgba(255,255,255,.7) .6px,transparent .6px);background-size:3px 3px}
+
+  .wrap{width:100%;max-width:1180px;margin:0 auto;padding:0 28px}
+  @media(max-width:640px){.wrap{padding:0 18px}}
+
+  /* Sticky glass navigation */
+  nav{position:fixed;top:0;left:0;right:0;z-index:80;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:rgba(7,8,10,.72);border-bottom:1px solid var(--line)}
+  .nav-in{height:68px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink)}
+  .brand img{width:30px;height:30px;border-radius:7px;border:1px solid var(--line-strong);object-fit:cover}
+  .brand span{font-family:var(--f-head);font-size:17px;font-weight:700;letter-spacing:-.03em}
+  .brand i{font-style:normal;color:var(--muted)}
+  .nav-links{display:flex;align-items:center;gap:26px}
+  .nav-links a{font-size:13.5px;color:var(--muted);text-decoration:none;transition:color .2s}
+  .nav-links a:hover{color:var(--ink)}
+  @media(max-width:780px){.nav-links{display:none}}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;font:600 13.5px var(--f-body);text-decoration:none;cursor:pointer;border:1px solid transparent;white-space:nowrap;transition:transform .25s var(--ease),background .2s,border-color .2s,color .2s}
+  .btn:active{transform:scale(.97)}
+  .btn-primary{background:var(--ink);color:#07080A}
+  .btn-primary:hover{background:#fff;transform:translateY(-1px)}
+  .btn-ghost{background:rgba(255,255,255,.04);color:var(--ink);border-color:var(--line-strong)}
+  .btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.32);transform:translateY(-1px)}
+  .btn-lg{height:50px;padding:0 26px;font-size:14.5px}
+  @media(max-width:640px){.nav-in .btn{height:36px;padding:0 14px;font-size:12.5px}.btn-lg{height:46px;padding:0 20px;font-size:14px}}
+
+  /* Hero with interactive kinetic canvas */
+  .hero{position:relative;min-height:min(100vh,860px);padding:132px 0 84px;display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+  #kinetic{position:absolute;inset:0;width:100%;height:100%;z-index:0;opacity:.65}
+  .hero-glow{position:absolute;top:-160px;right:-120px;width:680px;height:680px;background:radial-gradient(circle,rgba(255,255,255,.07) 0%,transparent 65%);pointer-events:none;z-index:0}
+  .hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:48px;align-items:center}
+  .hero-grid > *,.sec-head > *,.sim-body > *{min-width:0}
+  @media(max-width:960px){.hero{min-height:auto;padding:108px 0 64px}.hero-grid{grid-template-columns:1fr;gap:32px}}
+  .kicker{display:inline-flex;align-items:center;gap:8px;max-width:100%;font:500 11.5px var(--f-mono);letter-spacing:.07em;text-transform:uppercase;color:var(--muted);padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.025);margin-bottom:22px}
+  @media(max-width:640px){.kicker{font-size:10px;letter-spacing:.05em;padding:5px 10px}}
+  .kicker .dot{width:6px;height:6px;flex:0 0 6px;border-radius:50%;background:var(--signal);box-shadow:0 0 12px var(--signal);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.82)}}
+  h1{font-family:var(--f-head);font-size:clamp(30px,4.35vw,58px);font-weight:700;line-height:1.08;letter-spacing:-.04em;color:#fff}
+  h1 .line-wrap{display:block;overflow:hidden;padding-bottom:.08em;margin-bottom:-.05em}
+  h1 .line-in{display:block;animation:slideUp .65s var(--ease) both}
+  h1 .line-wrap:nth-child(2) .line-in{animation-delay:.06s}
+  h1 .line-wrap:nth-child(3) .line-in{animation-delay:.12s;color:var(--muted)}
+  @keyframes slideUp{from{transform:translateY(32px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .hero-lead{margin-top:22px;font-size:clamp(15.5px,1.4vw,17.5px);color:var(--muted);max-width:560px;animation:fadeUp .6s var(--ease) .14s both}
+  .hero-cta{margin-top:30px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;animation:fadeUp .6s var(--ease) .2s both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+
+  /* Hero right telemetry card */
+  .hero-panel{position:relative;background:linear-gradient(180deg,rgba(22,26,34,.88),rgba(12,14,18,.96));border:1px solid var(--line-strong);border-radius:18px;padding:24px;display:grid;gap:16px;box-shadow:0 32px 80px -24px rgba(0,0,0,.85);animation:fadeUp .65s var(--ease) .22s both;transition:transform .35s var(--ease),border-color .3s}
+  .hero-panel:hover{border-color:rgba(255,255,255,.28)}
+  .hp-head{display:flex;align-items:center;justify-content:space-between;font:500 11.5px var(--f-mono);color:var(--muted);padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .hp-live{display:inline-flex;align-items:center;gap:6px;color:var(--signal)}
+  .hp-live i{width:6px;height:6px;border-radius:50%;background:var(--signal);display:inline-block;animation:pulse 2s infinite}
+  .hp-rows{display:grid;gap:10px}
+  .hp-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.025);border:1px solid var(--line);transition:border-color .2s,background .2s}
+  .hp-row:hover{border-color:var(--line-strong);background:rgba(255,255,255,.045)}
+  .hp-row span{font-size:13px;color:var(--muted)}
+  .hp-row strong{font:600 13px var(--f-mono);color:#fff;white-space:nowrap}
+  .hp-foot{font-size:12px;color:var(--dim);line-height:1.45;padding-top:4px}
+
+  /* Marquee strip */
+  .strip{border-bottom:1px solid var(--line);background:var(--bg2);overflow:hidden;padding:18px 0}
+  .strip-track{display:flex;gap:42px;width:max-content;animation:marquee 28s linear infinite}
+  .strip-track span{font:500 12.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--dim);white-space:nowrap;display:inline-flex;align-items:center;gap:42px}
+  .strip-track span::after{content:"/";color:rgba(255,255,255,.16)}
+  @keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  /* Sections */
+  section.sec{padding:112px 0;border-bottom:1px solid var(--line)}
+  @media(max-width:720px){section.sec{padding:72px 0}}
+  .sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:end;margin-bottom:54px}
+  @media(max-width:860px){.sec-head{grid-template-columns:1fr;gap:16px;margin-bottom:36px}}
+  .sec-num{font:500 12px var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:12px}
+  h2{font-family:var(--f-head);font-size:clamp(28px,3.8vw,46px);font-weight:700;letter-spacing:-.035em;line-height:1.08;color:#fff}
+  .sec-desc{font-size:15.5px;color:var(--muted);max-width:480px;justify-self:end}
+  @media(max-width:860px){.sec-desc{justify-self:start}}
+
+  /* Spotlight interactive cards */
+  .cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+  @media(max-width:880px){.cards3{grid-template-columns:1fr}}
+  .spot-card{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:30px 26px;display:grid;gap:14px;align-content:start;overflow:hidden;transition:border-color .25s,transform .35s var(--ease)}
+  .spot-card::before{content:"";position:absolute;inset:0;background:radial-gradient(360px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.075),transparent 65%);opacity:0;transition:opacity .3s;pointer-events:none}
+  .spot-card:hover::before{opacity:1}
+  .spot-card:hover{border-color:var(--line-strong);transform:translateY(-3px)}
+  .c-idx{font:500 12px var(--f-mono);color:var(--dim)}
+  .spot-card h3{font-family:var(--f-head);font-size:21px;font-weight:600;letter-spacing:-.02em;color:#fff}
+  .spot-card p{font-size:14.5px;color:var(--muted);line-height:1.6}
+
+  /* Interactive Live Pattern Simulator */
+  .sim-shell{background:var(--surface);border:1px solid var(--line-strong);border-radius:20px;overflow:hidden;box-shadow:0 30px 90px -30px rgba(0,0,0,.85)}
+  .sim-top{padding:18px 24px;border-bottom:1px solid var(--line);background:rgba(255,255,255,.02);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  .sim-tabs{display:flex;gap:8px;flex-wrap:wrap}
+  .sim-tab{height:36px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font:600 12.5px var(--f-body);cursor:pointer;transition:all .2s}
+  .sim-tab:hover{color:#fff;border-color:var(--line-strong)}
+  .sim-tab.active{background:#fff;color:#07080A;border-color:#fff}
+  .sim-body{padding:28px 24px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:28px;align-items:start}
+  @media(max-width:860px){.sim-body{grid-template-columns:1fr}}
+  .bars{display:grid;gap:16px}
+  .bar-item{display:grid;gap:7px}
+  .bar-meta{display:flex;justify-content:space-between;gap:10px;font-size:13px}
+  .bar-meta span{color:var(--muted)}
+  .bar-meta strong{font-family:var(--f-mono);font-size:12.5px;color:#fff}
+  .bar-track{height:9px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden}
+  .bar-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,#64748B,#F3F4F2);width:0;transition:width .75s var(--ease)}
+  .bar-fill.hi{background:linear-gradient(90deg,#15803D,#4ADE80)}
+  .sim-insights{display:grid;gap:12px}
+  .ins-box{padding:16px 18px;border-radius:12px;background:var(--bg2);border:1px solid var(--line);display:grid;gap:5px}
+  .ins-box small{font:500 11px var(--f-mono);text-transform:uppercase;letter-spacing:.07em;color:var(--dim)}
+  .ins-box strong{font-family:var(--f-head);font-size:18px;color:#fff;letter-spacing:-.02em}
+  .ins-box p{font-size:13px;color:var(--muted);line-height:1.5}
+
+  /* Process timeline */
+  .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+  @media(max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{padding:32px 28px;border-right:1px solid var(--line);display:grid;gap:12px;align-content:start}
+  .step:last-child{border-right:0}
+  @media(max-width:860px){.step{border-right:0;border-bottom:1px solid var(--line)}.step:last-child{border-bottom:0}}
+  .step-tag{font:500 11.5px var(--f-mono);color:var(--signal);letter-spacing:.08em}
+  .step h3{font-family:var(--f-head);font-size:20px;color:#fff;letter-spacing:-.02em}
+  .step p{font-size:14px;color:var(--muted);line-height:1.6}
+
+  /* Final CTA */
+  .cta-sec{padding:108px 0}
+  .cta-box{position:relative;overflow:hidden;border:1px solid var(--line-strong);border-radius:22px;padding:64px 48px;background:radial-gradient(640px 320px at 85% 0%,rgba(255,255,255,.08),transparent 70%),var(--surface);display:grid;gap:22px;justify-items:start}
+  @media(max-width:640px){.cta-box{padding:38px 24px}}
+  .cta-box h2{max-width:680px}
+  .cta-box p{color:var(--muted);font-size:16px;max-width:560px}
+
+  footer{border-top:1px solid var(--line);padding:34px 0 46px;font-size:13px;color:var(--dim)}
+  .foot-in{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:16px}
+  .foot-links{display:flex;gap:20px}
+  .foot-links a{color:var(--muted);text-decoration:none}
+  .foot-links a:hover{color:#fff}
+
+  /* Scroll reveal */
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .75s var(--ease),transform .75s var(--ease)}
+  .reveal.in{opacity:1;transform:translateY(0)}
+  @media(prefers-reduced-motion:reduce){
+    h1 .line-in,.hero-lead,.hero-cta,.hero-panel,.reveal{animation:none!important;opacity:1!important;transform:none!important;transition:none!important}
+    .strip-track{animation:none!important}
+  }
+</style>
+</head>
+<body>
+  <div id="progress"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <nav>
+    <div class="wrap nav-in">
+      <a class="brand" href="#topo">
+        <img src="logo.jpg" alt="symbio.nix">
+        <span>symbio<i>.</i>nix</span>
+      </a>
+      <div class="nav-links">
+        <a href="#atuacao">Como atuamos</a>
+        <a href="#simulador">Leitura na prática</a>
+        <a href="#metodo">Método</a>
+      </div>
+      <a class="btn btn-primary" href="https://wa.me/5512988364894?text=Ol%C3%A1%2C%20queria%20conversar%20sobre%20um%20diagn%C3%B3stico%20com%20a%20symbio.nix." target="_blank" rel="noopener">Conversar agora</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="topo">
+    <canvas id="kinetic" aria-hidden="true"></canvas>
+    <div class="hero-glow" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div>
+        <div class="kicker"><span class="dot"></span>Consultoria de gestão &amp; engenharia · São Paulo</div>
+        <h1>
+          <span class="line-wrap"><span class="line-in">Enxergue os padrões</span></span>
+          <span class="line-wrap"><span class="line-in">que o seu negócio</span></span>
+          <span class="line-wrap"><span class="line-in">ainda não consegue ver.</span></span>
+        </h1>
+        <p class="hero-lead">Entramos em operações que já vendem todos os dias para organizar os números, identificar onde a gestão está perdendo dinheiro e colocar tecnologia sob medida em produção.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="https://wa.me/5512988364894?text=Ol%C3%A1%2C%20quero%20agendar%20uma%20conversa%20inicial%20com%20a%20symbio.nix." target="_blank" rel="noopener">Agendar conversa inicial</a>
+          <a class="btn btn-ghost btn-lg" href="#simulador">Ver leitura na prática ↓</a>
+        </div>
+      </div>
+
+      <aside class="hero-panel">
+        <div class="hp-head">
+          <span>ESCOPO TÍPICO · 30 DIAS</span>
+          <span class="hp-live"><i></i>SP · BR</span>
+        </div>
+        <div class="hp-rows">
+          <div class="hp-row">
+            <span>Leitura financeira e de margem</span>
+            <strong>Item a item</strong>
+          </div>
+          <div class="hp-row">
+            <span>Padrões de demanda e ruptura</span>
+            <strong>Dia × Horário</strong>
+          </div>
+          <div class="hp-row">
+            <span>Retenção e acompanhamento</span>
+            <strong>WhatsApp / CRM</strong>
+          </div>
+          <div class="hp-row">
+            <span>Software e automação sob medida</span>
+            <strong>Em produção</strong>
+          </div>
+        </div>
+        <div class="hp-foot">Sem pacote engessado e sem trocar tudo que já funciona na sua empresa.</div>
+      </aside>
+    </div>
+  </header>
+
+  <div class="strip" aria-hidden="true">
+    <div class="strip-track">
+      <span>Diagnóstico empresarial</span><span>Leitura de padrões</span><span>Gestão financeira real</span><span>Automação de processos</span><span>Inteligência de negócios</span><span>Software sob medida</span>
+      <span>Diagnóstico empresarial</span><span>Leitura de padrões</span><span>Gestão financeira real</span><span>Automação de processos</span><span>Inteligência de negócios</span><span>Software sob medida</span>
+    </div>
+  </div>
+
+  <section class="sec" id="atuacao">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-num">01 / Onde entramos</div>
+          <h2>Vender todo dia não garante que a conta feche no fim do mês.</h2>
+        </div>
+        <p class="sec-desc">A maior parte das empresas que atendemos já tem produto bom e cliente recorrente — mas toma decisão no escuro porque os dados ficam presos em conversas, planilhas soltas e sistemas que não conversam.</p>
+      </div>
+
+      <div class="cards3">
+        <article class="spot-card reveal">
+          <div class="c-idx">01</div>
+          <h3>Clareza financeira real</h3>
+          <p>Cruzamos vendas, insumos, horários e custos fixos para mostrar exatamente o que deixa caixa e o que só gera movimento sem margem.</p>
+        </article>
+        <article class="spot-card reveal">
+          <div class="c-idx">02</div>
+          <h3>Padrões de demanda</h3>
+          <p>Mapeamos quais produtos ou serviços giram em cada dia e faixa de horário — evitando faltar item na hora de pico e sobrar perda nos dias fracos.</p>
+        </article>
+        <article class="spot-card reveal">
+          <div class="c-idx">03</div>
+          <h3>Tecnologia que trabalha pela rotina</h3>
+          <p>Automatizamos o acompanhamento de quem compra recorrente e some, organizamos pedidos e tiramos o retrabalho manual da equipe.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="simulador">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-num">02 / Leitura na prática</div>
+          <h2>O que aparece quando cruzamos os dados da operação.</h2>
+        </div>
+        <p class="sec-desc">Selecione um tipo de operação abaixo para ver exemplos reais dos padrões que estruturamos logo nas primeiras semanas.</p>
+      </div>
+
+      <div class="sim-shell reveal">
+        <div class="sim-top">
+          <div class="sim-tabs" role="tablist">
+            <button class="sim-tab active" data-sim="varejo">Alimentação &amp; Varejo</button>
+            <button class="sim-tab" data-sim="clinicas">Clínicas &amp; Serviços</button>
+            <button class="sim-tab" data-sim="b2b">Operação B2B</button>
+          </div>
+          <span style="font:500 11.5px var(--f-mono);color:var(--dim)">EXEMPLO INTERATIVO · SYMBIO.NIX</span>
+        </div>
+        <div class="sim-body">
+          <div class="bars" id="simBars"></div>
+          <div class="sim-insights" id="simInsights"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="metodo">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-num">03 / Método</div>
+          <h2>Primeiro entender o negócio. Depois escrever código.</h2>
+        </div>
+        <p class="sec-desc">Trabalhamos em ciclos curtos e objetivos para que cada entrega gere resultado mensurável na operação — sem projetos infinitos.</p>
+      </div>
+
+      <div class="steps reveal">
+        <div class="step">
+          <span class="step-tag">ETAPA 01 · SEMANA 1</span>
+          <h3>Imersão nos números</h3>
+          <p>Entendemos como a empresa vende, atende e controla o caixa hoje. Mapeamos os dados existentes e apontamos as decisões prioritárias.</p>
+        </div>
+        <div class="step">
+          <span class="step-tag">ETAPA 02 · SEMANAS 2–3</span>
+          <h3>Redesenho e construção</h3>
+          <p>Desenhamos o painel de leitura, as regras de acompanhamento automático e as integrações sob medida para a rotina real da equipe.</p>
+        </div>
+        <div class="step">
+          <span class="step-tag">ETAPA 03 · SEMANA 4+</span>
+          <h3>Operação em produção</h3>
+          <p>Colocamos tudo rodando no dia a dia com acompanhamento próximo dos indicadores para ajustar o que realmente move a margem.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-sec">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <div class="sec-num" style="margin:0">04 / Próximo passo</div>
+        <h2>Quer olhar para a sua operação com clareza de dados?</h2>
+        <p>Chame direto no WhatsApp ou no LinkedIn. Em uma conversa objetiva entendemos seu momento e dizemos com transparência onde podemos ajudar.</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px">
+          <a class="btn btn-primary btn-lg" href="https://wa.me/5512988364894?text=Ol%C3%A1%2C%20vim%20pelo%20site%20da%20symbio.nix%20e%20quero%20conversar." target="_blank" rel="noopener">Falar no WhatsApp</a>
+          <a class="btn btn-ghost btn-lg" href="https://www.linkedin.com/company/symbionixbr/" target="_blank" rel="noopener">Ver página no LinkedIn ↗</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap foot-in">
+      <div style="display:flex;align-items:center;gap:10px">
+        <img src="logo.jpg" alt="" style="width:22px;height:22px;border-radius:5px;border:1px solid var(--line)">
+        <span>symbio.nix · São Paulo, SP</span>
+      </div>
+      <div class="foot-links">
+        <a href="https://www.linkedin.com/company/symbionixbr/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://wa.me/5512988364894" target="_blank" rel="noopener">WhatsApp</a>
+        <a href="mailto:vitor.symbionix@gmail.com">E-mail</a>
+      </div>
+    </div>
+  </footer>
+
+<script>
+// 1. Scroll progress hairline
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const pct = (h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight)) * 100;
+  document.getElementById('progress').style.width = pct.toFixed(1) + '%';
+}, { passive: true });
+
+// 2. Scroll reveal choreography
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, { threshold: 0.14 });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+// 3. Magnetic spotlight on cards
+document.querySelectorAll('.spot-card').forEach((card) => {
+  card.addEventListener('mousemove', (e) => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
+
+// 4. Interactive Operational Pattern Simulator
+const SIM = {
+  varejo: {
+    bars: [
+      { l: 'Sexta 16h–19h · Pico de demanda (ruptura frequente)', v: '96%', w: 96, hi: true },
+      { l: 'Sábado 09h–12h · Encomendas & balcão', v: '91%', w: 91, hi: true },
+      { l: 'Quinta 15h–18h · Giro estável', v: '72%', w: 72, hi: false },
+      { l: 'Terça 14h–17h · Sobra recorrente de produção', v: '34%', w: 34, hi: false }
+    ],
+    insights: [
+      { k: 'Padrão identificado', t: 'Falta produto na hora que mais dá margem', p: 'Ajustar a produção por faixa de dia e horário reduz perda nos dias fracos e evita perder pedido no pico.' },
+      { k: 'Automação aplicada', t: 'Retorno automático de quem compra pelo WhatsApp', p: 'Identifica clientes recorrentes há mais de 30 dias sem pedido e dispara um lembrete pessoal e natural.' }
+    ]
+  },
+  clinicas: {
+    bars: [
+      { l: 'Sábado manhã · Agenda lotada com fila de espera', v: '98%', w: 98, hi: true },
+      { l: 'Sexta tarde · Alta procura de rotina', v: '84%', w: 84, hi: true },
+      { l: 'Quinta manhã · Retornos e exames', v: '66%', w: 66, hi: false },
+      { l: 'Terça e quarta 13h–16h · Janelas ociosas', v: '38%', w: 38, hi: false }
+    ],
+    insights: [
+      { k: 'Padrão identificado', t: 'Clientes ativos somem por falta de lembrete', p: 'Cruzamento de histórico mostra quem venceu o ciclo de retorno/manutenção e pode preencher horários ociosos.' },
+      { k: 'Automação aplicada', t: 'Acompanhamento de retorno sem sobrecarregar a recepção', p: 'Mensagens programadas no momento certo aumentam recorrência mantendo atendimento humano.' }
+    ]
+  },
+  b2b: {
+    bars: [
+      { l: 'Propostas respondidas em até 15 min · Conversão', v: '88%', w: 88, hi: true },
+      { l: 'Follow-up estruturado no 3º e 7º dia', v: '74%', w: 74, hi: true },
+      { l: 'Leads sem retorno após 1ª cotação', v: '49%', w: 49, hi: false },
+      { l: 'Horas semanais em planilhas manuais', v: '31%', w: 31, hi: false }
+    ],
+    insights: [
+      { k: 'Padrão identificado', t: 'Margem perdida em retrabalho entre áreas', p: 'Unificamos dados comerciais e operacionais em um fluxo único para eliminar digitação duplicada.' },
+      { k: 'Automação aplicada', t: 'Painel vivo de margem por cliente e contrato', p: 'Diretoria enxerga em tempo real quais contas dão lucro líquido e onde a operação está travando.' }
+    ]
+  }
+};
+
+function renderSim(key) {
+  const d = SIM[key] || SIM.varejo;
+  const barsEl = document.getElementById('simBars');
+  const insEl = document.getElementById('simInsights');
+  barsEl.innerHTML = d.bars.map((b) => `
+    <div class="bar-item">
+      <div class="bar-meta"><span>${b.l}</span><strong>${b.v}</strong></div>
+      <div class="bar-track"><div class="bar-fill ${b.hi ? 'hi' : ''}" data-w="${b.w}"></div></div>
+    </div>`).join('');
+  insEl.innerHTML = d.insights.map((i) => `
+    <div class="ins-box">
+      <small>${i.k}</small>
+      <strong>${i.t}</strong>
+      <p>${i.p}</p>
+    </div>`).join('');
+  requestAnimationFrame(() => {
+    barsEl.querySelectorAll('.bar-fill').forEach((el) => { el.style.width = el.dataset.w + '%'; });
+  });
+}
+
+document.querySelectorAll('.sim-tab').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.sim-tab').forEach((b) => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderSim(btn.dataset.sim);
+  });
+});
+renderSim('varejo');
+
+// 5. Kinetic architectural node field (hero canvas, 60fps, mouse-reactive)
+(function () {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const c = document.getElementById('kinetic');
+  if (!c) return;
+  const ctx = c.getContext('2d');
+  let w = 0, h = 0, pts = [], mouse = { x: -999, y: -999 };
+
+  function resize() {
+    const r = c.parentElement.getBoundingClientRect();
+    w = c.width = Math.max(300, Math.floor(r.width));
+    h = c.height = Math.max(300, Math.floor(r.height));
+    const count = Math.min(48, Math.max(22, Math.floor((w * h) / 26000)));
+    pts = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.34,
+      vy: (Math.random() - 0.5) * 0.34
+    }));
+  }
+
+  window.addEventListener('resize', resize);
+  c.parentElement.addEventListener('mousemove', (e) => {
+    const r = c.getBoundingClientRect();
+    mouse.x = e.clientX - r.left;
+    mouse.y = e.clientY - r.top;
+  });
+  c.parentElement.addEventListener('mouseleave', () => { mouse.x = -999; mouse.y = -999; });
+
+  resize();
+  function tick() {
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > w) p.vx *= -1;
+      if (p.y < 0 || p.y > h) p.vy *= -1;
+
+      const mdx = p.x - mouse.x, mdy = p.y - mouse.y;
+      const md = Math.hypot(mdx, mdy);
+      if (md < 160 && md > 1) {
+        p.x += (mdx / md) * 0.45;
+        p.y += (mdy / md) * 0.45;
+      }
+
+      for (let j = i + 1; j < pts.length; j++) {
+        const q = pts[j];
+        const dist = Math.hypot(p.x - q.x, p.y - q.y);
+        if (dist < 155) {
+          ctx.strokeStyle = `rgba(255,255,255,${((1 - dist / 155) * 0.14).toFixed(3)})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(255,255,255,0.42)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(tick);
+  }
+  tick();
+})();
+</script>
+</body>
+</html>
